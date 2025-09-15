@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-import os, shutil, subprocess, sys
+import os
+import shutil
+import subprocess
+import sys
 
 ROOT = os.path.abspath(os.curdir)
+
 
 def run(cmd, cwd=ROOT, check=True):
     print(f"[newpy] $ {' '.join(cmd)}")
     return subprocess.run(cmd, cwd=cwd, check=check)
 
+
 def have(cmd):
     return shutil.which(cmd) is not None
+
 
 def create_env():
     # Prefer uv if present; fall back to stdlib venv
@@ -21,8 +27,10 @@ def create_env():
         env = os.path.join(ROOT, ".venv")
         return env, [sys.executable, "-m", "pip"]
 
+
 def pip_install(pip_cmd, *pkgs):
     run([*pip_cmd, "install", *pkgs])
+
 
 def main():
     # 1) git init + initial commit
@@ -60,6 +68,7 @@ def main():
     else:
         print(r"  source .venv/bin/activate")
     print("Then run tests: pytest")
+
 
 if __name__ == "__main__":
     main()

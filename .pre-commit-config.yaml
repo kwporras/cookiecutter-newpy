@@ -1,0 +1,22 @@
+# Pre-commit for the TEMPLATE repo (not the generated project).
+# Keep this light and safe for Jinja templates.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-yaml
+      - id: check-json
+      - id: detect-private-key
+      - id: mixed-line-ending
+
+  # Lint only real Python files in the template (e.g., hooks/)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        additional_dependencies: []
+        files: ^hooks/.*\.py$
+      - id: ruff-format
+        files: ^hooks/.*\.py$
