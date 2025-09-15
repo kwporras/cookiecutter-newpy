@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  lint-template:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pre-commit
+        run: python -m pip install --upgrade pip pre-commit
+      - name: Run pre-commit (template repo)
+        run: pre-commit run --all-files
+
+  generate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install cookiecutter + uv
+        run: |
+          python -m pip install --upgrade pip
+          pip install cookiecutter uv pre-commit
+
+      - name: Render template (defaults)
+        run: |
+          cookiecutter --no-input "$PWD" \
+            project_name="CI Generated Project" \
+            description="Smoke test render from CI" \
+            author_name="CI Bot" \
+            license="MIT" \
+            python_version="3.13"
+          echo "Rendered dirs:"
+          ls -la
+
+      - name: Find generated dir
+        id: finddir
+        run: |
+          d=$(ls -1 | grep -i "ci-generated-project" || true)
+          echo "dir=$d" >> $GITHUB_OUTPUT
+
+      - name: Install dev deps in generated project
+        if: steps.finddir.outputs.dir != ''
+        working-directory: ${{ steps.finddir.outputs.dir }}
+        run: |
+          uv venv
+          uv pip install -e .[dev]
+
+      - name: Run generated project's pre-commit
+        if: steps.finddir.outputs.dir != ''
+        working-directory: ${{ steps.finddir.outputs.dir }}
+        run: |
+          uv run pre-commit run --all-files
