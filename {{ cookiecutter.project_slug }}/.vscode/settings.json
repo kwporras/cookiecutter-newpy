@@ -1,0 +1,10 @@
+{
+  "editor.formatOnSave": true,
+  "python.formatting.provider": "black",
+  "ruff.lint.enable": true,
+  "ruff.lint.run": "onType",
+  "ruff.organizeImports": true,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "notebook.formatOnSave.enabled": true
+}
